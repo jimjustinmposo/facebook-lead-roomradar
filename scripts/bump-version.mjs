@@ -1,0 +1,14 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const file=new URL('version.json',root);
+const metadata=JSON.parse(await readFile(file,'utf8'));
+const numbers=metadata.version.split('.').map(Number);
+if(numbers.length!==3||numbers.some(v=>!Number.isInteger(v)||v<0))throw new Error('Expected a semantic app version.');
+numbers[2]++;
+metadata.version=numbers.join('.');
+const index=new URL('dist/index.html',root);
+const html=await readFile(index,'utf8');
+if(!html.includes('id="app-version"'))throw new Error('App version badge is missing.');
+await writeFile(index,html.replace(/(<span id="app-version"[^>]*>)[^<]*(<\/span>)/,`$1v${metadata.version}$2`));
+await writeFile(file,JSON.stringify(metadata,null,2)+'\n');
+process.stdout.write(`RoomRadar v${metadata.version}\n`);

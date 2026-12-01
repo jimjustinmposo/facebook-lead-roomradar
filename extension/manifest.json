@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "RoomRadar Group Scanner",
+  "version": "1.0.6",
+  "description": "Find Facebook rental requests in RoomRadar and send reviewed reply comments to their original posts.",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://www.facebook.com/*"],
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [{"matches": ["https://roomradar-rental-leads.iridescentanchor5.chatgpt.site/*"], "js": ["bridge.js"], "run_at": "document_idle"}],
+  "action": {"default_title": "Open RoomRadar"}
+}
