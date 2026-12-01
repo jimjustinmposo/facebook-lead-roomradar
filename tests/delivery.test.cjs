@@ -7,7 +7,7 @@ test('reply begins with the requested Tagalog greeting and never uses a name or 
   const context={db:{offer:{type:'Partition',area:'Electra',rentMin:'1200',rentMax:'1500',availability:'Available now',details:'Wi-Fi included'}},Intl};
   vm.runInNewContext(fn('makeReply','function openDetail'),context);
   const reply=context.makeReply({name:'Room, Partition,Bed Space for Rent in Abu Dhabi Hamdan street, Electra stre',type:'Room'});
-  assert.ok(reply.startsWith('Kabayan nag hahanap po ba kayo ng partition?'));assert.ok(reply.includes('1,200–1,500'));assert.ok(reply.includes('Wi-Fi included'));assert.ok(!reply.includes('Hi '));assert.ok(!reply.includes('Room, Partition,Bed Space'));
+  assert.ok(reply.startsWith('Kabayan nag hahanap po ba kayo ng partition?'));assert.ok(reply.includes('\n\nMay available po akong partition sa Electra for AED 1,200–1,500 per month.'));assert.ok(reply.includes('\n\nAvailable now'));assert.ok(reply.includes('\n\nWi-Fi included'));assert.ok(reply.endsWith('\n\nGusto po ba ninyo ng photos at more details?'));assert.ok(!reply.includes('Hi '));assert.ok(!reply.includes('Room, Partition,Bed Space'));
 });
 
 async function deliveryBackground(){

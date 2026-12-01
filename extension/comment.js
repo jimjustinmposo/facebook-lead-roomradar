@@ -7,13 +7,14 @@ async function facebookComment(job,submit){
   if(/checkpoint|\/login|\/recover/.test(location.pathname)||[...document.querySelectorAll('input[type="password"]')].some(visible))return {status:'failed',message:'Facebook requires login or verification. Sign in, then try Send again.'};
   if(!postId(job.url)||postId(job.url)!==postId(location.href))return {status:'failed',message:'Facebook did not open the expected original post. No comment was submitted.'};
   const editors=()=>{
-    const candidates=[...document.querySelectorAll('[contenteditable="true"][role="textbox"]')].filter(e=>visible(e)&&/^(?:comment as\b|write a (?:public )?comment\b)/i.test(e.getAttribute('aria-label')||e.getAttribute('data-placeholder')||'')&&!/reply/i.test(e.getAttribute('aria-label')||''));
+    const candidates=[...document.querySelectorAll('[contenteditable="true"][role="textbox"]')].filter(e=>visible(e)&&/^(?:comment as\b|write a (?:public )?comment\b|comment\b)/i.test(e.getAttribute('aria-label')||e.getAttribute('data-placeholder')||'')&&!/reply/i.test(e.getAttribute('aria-label')||''));
     const dialog=[...document.querySelectorAll('[role="dialog"]')].reverse().find(d=>candidates.some(e=>d.contains(e)));
     return dialog?candidates.filter(e=>dialog.contains(e)):candidates;
   };
   let editor;
-  for(let i=0;i<24;i++){editor=editors()[0];if(editor)break;await sleep(250)}
+  for(let i=0;i<60;i++){editor=editors()[0];if(editor)break;await sleep(250)}
   if(!editor)return {status:'failed',message:'No comment composer is available on this post. No comment was submitted.'};
+  if(!editor.isConnected||!visible(editor)){editor.scrollIntoView?.({behavior:'instant',block:'center'});await sleep(500);}
   if(!submit){
     if(clean(editor.innerText))return {status:'failed',message:'Facebook already has text in the composer. The sender did not overwrite or submit it.'};
     editor.focus();
